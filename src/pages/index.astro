@@ -1,0 +1,422 @@
+---
+import Layout from '../layouts/Layout.astro';
+import rawRepos from '../data/github_stars.json';
+import { parseRepos, type ParsedRepo } from '../utils/repo';
+import { 
+  StarIcon, 
+  GitForkIcon, 
+  ClockIcon, 
+  ShieldCheckIcon, 
+  SlidersIcon, 
+  MagnifyingGlassIcon 
+} from '@phosphor-icons/react';
+
+// Parse raw repo dataset at build time
+const parsedRepos = parseRepos(rawRepos as any[]);
+
+// Extract unique categories and top languages for the filter sidebar/list
+const categories = Array.from(new Set(parsedRepos.map(r => r.category))).sort();
+const languages = Array.from(new Set(parsedRepos.map(r => r.language).filter(Boolean))).sort();
+
+// Render initial list of 48 repositories server-side
+const initialRepos = parsedRepos.slice(0, 48);
+---
+
+<Layout title="Trove — Curated Open Source Gems & Alternatives">
+  <!-- Hero Section -->
+  <section class="relative w-full border-b border-border bg-bg-surface overflow-hidden">
+    <div class="absolute inset-0 pointer-events-none opacity-40 dark:opacity-20" style="background-image: linear-gradient(to right, var(--border) 1px, transparent 1px), linear-gradient(to bottom, var(--border) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(circle at center, black, transparent 80%); -webkit-mask-image: radial-gradient(circle at center, black, transparent 80%);"></div>
+    
+    <div class="max-w-[1200px] w-full mx-auto px-6 py-12 flex flex-col items-center text-center relative z-10 animate-fade-in">
+      <h1 class="text-[26px] md:text-[32px] font-extrabold leading-tight mb-3 text-text-primary tracking-tight">
+        Trove <span class="text-text-secondary font-bold">— A developer's curated library of open-source tools</span>
+      </h1>
+      
+      <p class="text-[13px] text-text-secondary max-w-lg leading-relaxed font-medium">
+        A growing collection of high-quality open-source repos across AI, web, infrastructure, and more. Handpicked by a developer, for developers.
+      </p>
+    </div>
+  </section>
+
+  <!-- Main Repository Directory -->
+  <section class="max-w-[1200px] w-full mx-auto px-6 py-6">
+       <!-- Controls Layout -->
+    <div class="flex flex-col gap-4 mb-6 border-b border-border pb-6">
+      <div class="flex flex-col sm:flex-row items-center justify-between gap-3">
+        <!-- Search bar -->
+        <div class="relative w-full sm:w-72 flex items-center group">
+          <MagnifyingGlassIcon size={16} className="absolute left-3 text-text-muted group-focus-within:text-accent transition-colors" />
+          <input type="text" id="search-input" placeholder="Search curated tools..." class="w-full h-10 bg-bg-surface border border-border rounded-lg pl-9.5 pr-3.5 text-[13px] text-text-primary placeholder-text-muted focus:outline-none focus:border-accent focus:ring-1 focus:ring-accent transition-all" />
+        </div>
+        
+        <!-- Dropdowns & Sorting -->
+        <div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+          <button id="filter-btn" class="h-10 px-4 flex items-center gap-2 bg-bg-surface border border-border rounded-lg text-[13px] font-bold text-text-secondary hover:text-text-primary transition-colors hover:border-text-muted cursor-pointer">
+            <SlidersIcon size={14} className="opacity-80" />
+            Filters
+          </button>
+          
+          <!-- Custom Sort Dropdown -->
+          <div class="relative">
+            <button id="sort-dropdown-btn" class="h-10 px-4 flex items-center gap-2 bg-bg-surface border border-border rounded-lg text-[13px] font-bold text-text-secondary hover:text-text-primary transition-colors hover:border-text-muted cursor-pointer">
+              <span>Order by</span>
+              <span id="sort-dropdown-value" class="text-text-primary font-extrabold">Most Starred</span>
+              <svg class="w-3 h-3 opacity-80" viewBox="0 0 256 256" fill="currentColor"><path d="M213.66,101.66l-80,80a8,8,0,0,1-11.32,0l-80-80a8,8,0,0,1,11.32-11.32L128,164.69l74.34-74.34a8,8,0,0,1,11.32,11.32Z"/></svg>
+            </button>
+            
+            <div id="sort-dropdown-menu" class="hidden absolute right-0 mt-1.5 w-44 bg-bg-surface border border-border rounded-lg shadow-xl py-1.5 z-30 animate-fade-in">
+              <button class="sort-option w-full px-3.5 py-2 text-left text-[13px] font-semibold text-text-primary hover:bg-bg-elevated transition-colors cursor-pointer" data-value="stars">Most Starred</button>
+              <button class="sort-option w-full px-3.5 py-2 text-left text-[13px] font-semibold text-text-secondary hover:text-text-primary hover:bg-bg-elevated transition-colors cursor-pointer" data-value="forks">Forks Count</button>
+              <button class="sort-option w-full px-3.5 py-2 text-left text-[13px] font-semibold text-text-secondary hover:text-text-primary hover:bg-bg-elevated transition-colors cursor-pointer" data-value="updated">Recently Updated</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toggleable Filters Panel -->
+      <div id="filters-panel" class="hidden flex-col gap-4 p-4.5 bg-bg-surface border border-border rounded-xl transition-all">
+        <!-- Categories list -->
+        <div id="categories" class="space-y-2">
+          <span class="text-[11px] font-bold text-text-muted uppercase tracking-wider">Categories</span>
+          <div class="flex flex-wrap gap-2">
+            <button class="category-pill px-3.5 py-1 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent/20 cursor-pointer" data-category="all">All Categories</button>
+            {categories.map(cat => (
+              <button class="category-pill px-3.5 py-1 rounded-full text-xs font-semibold bg-bg-elevated border border-border text-text-secondary hover:text-text-primary hover:border-text-muted cursor-pointer" data-category={cat}>{cat}</button>
+            ))}
+          </div>
+        </div>
+
+        <!-- Languages list -->
+        <div id="tech-stacks" class="space-y-2">
+          <span class="text-[11px] font-bold text-text-muted uppercase tracking-wider">Languages & Stack</span>
+          <div class="flex flex-wrap gap-2">
+            <button class="language-pill px-3.5 py-1 rounded-full text-xs font-semibold bg-accent-subtle text-accent border border-accent/20 cursor-pointer" data-language="all">All Stacks</button>
+            {languages.map(lang => (
+              <button class="language-pill px-3.5 py-1 rounded-full text-xs font-semibold bg-bg-elevated border border-border text-text-secondary hover:text-text-primary hover:border-text-muted cursor-pointer" data-language={lang}>{lang}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Repository Cards Grid -->
+    <div id="cards-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+      {initialRepos.map(repo => (
+        <a href={`/gem/${repo.slug}`} class="group block bg-bg-surface border border-border hover:border-text-secondary rounded-lg transition-all duration-200 p-4 relative shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-sm dark:shadow-none flex flex-col justify-between min-h-[220px]">
+          <div>
+            <!-- Card Header -->
+            <div class="flex items-start justify-between gap-2.5 mb-2.5">
+              <div class="flex items-center gap-2.5">
+                <img src={repo.logo} alt={`${repo.name} logo`} class="w-9 h-9 rounded-md bg-bg-elevated border border-border flex-shrink-0" loading="lazy" />
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <h3 class="text-[14px] font-bold text-text-primary group-hover:text-accent transition-colors tracking-tight truncate max-w-[130px]">{repo.name}</h3>
+                    {repo.verified && (
+                      <ShieldCheckIcon size={14} className="text-accent flex-shrink-0" weight="fill" />
+                    )}
+                  </div>
+                  <span class="text-[11px] font-mono text-text-muted">{repo.language}</span>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Description -->
+            <p class="text-[13px] text-text-secondary leading-relaxed mb-3.5 h-[38px] line-clamp-2">
+              {repo.description}
+            </p>
+          </div>
+          
+          <div class="space-y-2.5">
+            <!-- Alternatives labels if exist -->
+            {repo.alternatives && repo.alternatives.length > 0 && (
+              <div class="text-[11px] text-text-muted font-sans truncate">
+                Alt to: <span class="text-text-secondary font-semibold">{repo.alternatives.join(', ')}</span>
+              </div>
+            )}
+
+            <!-- Stat Rows (Table layout matching design file / screenshots) -->
+            <div class="pt-2 border-t border-border/40 text-[12px] text-text-secondary font-medium space-y-1.5">
+              <div class="flex items-center justify-between pb-1 border-b border-border/15">
+                <span class="flex items-center gap-1.5 text-text-muted">
+                  <StarIcon size={14} className="text-text-muted" />
+                  Stars
+                </span>
+                <span class="font-mono text-text-primary font-bold">{repo.stars.toLocaleString()}</span>
+              </div>
+              <div class="flex items-center justify-between pb-1 border-b border-border/15">
+                <span class="flex items-center gap-1.5 text-text-muted">
+                  <GitForkIcon size={14} className="text-text-muted" />
+                  Forks
+                </span>
+                <span class="font-mono text-text-primary font-bold">{repo.forks.toLocaleString()}</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="flex items-center gap-1.5 text-text-muted">
+                  <ClockIcon size={14} className="text-text-muted" />
+                  Last commit
+                </span>
+                <span class="text-text-primary font-semibold text-[11px]">{repo.relativeTime}</span>
+              </div>
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+
+
+    <!-- Load More Button -->
+    <div id="load-more-container" class="mt-12 flex justify-center">
+      <button id="load-more-btn" class="px-6 py-2.5 bg-bg-elevated hover:bg-border border border-border rounded-xl text-[13px] font-bold text-text-primary transition-colors cursor-pointer shadow-sm">
+        Load more gems
+      </button>
+    </div>
+  </section>
+
+  <!-- Curated project data serialized to JSON at build time -->
+  <script id="repos-data" type="application/json" is:inline set:html={JSON.stringify(parsedRepos)}></script>
+
+  <!-- Client-side Script to manage search, filtering, order, and dynamic updates -->
+  <script>
+    const allRepos = JSON.parse(document.getElementById('repos-data').textContent || '[]');
+    let currentCategory = 'all';
+    let currentLanguage = 'all';
+    let searchQuery = '';
+    let sortBy = 'stars';
+    let visibleCount = 48;
+    let filteredRepos = [...allRepos];
+
+    const searchInput = document.getElementById('search-input');
+    const sortDropdownBtn = document.getElementById('sort-dropdown-btn');
+    const sortDropdownMenu = document.getElementById('sort-dropdown-menu');
+    const sortDropdownValue = document.getElementById('sort-dropdown-value');
+    const filterBtn = document.getElementById('filter-btn');
+    const filtersPanel = document.getElementById('filters-panel');
+    const cardsGrid = document.getElementById('cards-grid');
+    const loadMoreBtn = document.getElementById('load-more-btn');
+    const loadMoreContainer = document.getElementById('load-more-container');
+
+    // Toggle Filters Panel
+    filterBtn.addEventListener('click', () => {
+      filtersPanel.classList.toggle('hidden');
+      filtersPanel.classList.toggle('flex');
+    });
+
+    // Hash Routing for Categories & Tech Stacks
+    function handleHashRoute() {
+      const hash = window.location.hash;
+      if (hash === '#categories' || hash === '#tech-stacks') {
+        // Expand the filters panel if it is hidden
+        if (filtersPanel && filtersPanel.classList.contains('hidden')) {
+          filtersPanel.classList.remove('hidden');
+          filtersPanel.classList.add('flex');
+        }
+        
+        // Wait a tiny bit for layout render, then scroll smoothly
+        setTimeout(() => {
+          const target = document.getElementById(hash.substring(1));
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }
+        }, 120);
+      }
+    }
+
+    // Bind hash change & load events
+    window.addEventListener('hashchange', handleHashRoute);
+    window.addEventListener('load', handleHashRoute);
+    handleHashRoute();
+
+    // Pilling Filter Logic
+    document.querySelectorAll('.category-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.category-pill').forEach(p => {
+          p.classList.remove('bg-accent-subtle', 'text-accent', 'border-accent/20');
+          p.classList.add('bg-bg-elevated', 'text-text-secondary', 'border-border');
+        });
+        pill.classList.remove('bg-bg-elevated', 'text-text-secondary', 'border-border');
+        pill.classList.add('bg-accent-subtle', 'text-accent', 'border-accent/20');
+        currentCategory = pill.getAttribute('data-category');
+        applyFilters();
+      });
+    });
+
+    document.querySelectorAll('.language-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        document.querySelectorAll('.language-pill').forEach(p => {
+          p.classList.remove('bg-accent-subtle', 'text-accent', 'border-accent/20');
+          p.classList.add('bg-bg-elevated', 'text-text-secondary', 'border-border');
+        });
+        pill.classList.remove('bg-bg-elevated', 'text-text-secondary', 'border-border');
+        pill.classList.add('bg-accent-subtle', 'text-accent', 'border-accent/20');
+        currentLanguage = pill.getAttribute('data-language');
+        applyFilters();
+      });
+    });
+
+    // Input Search Listener
+    searchInput.addEventListener('input', (e) => {
+      searchQuery = e.target.value.toLowerCase().trim();
+      applyFilters();
+    });
+
+    // Custom Sort Dropdown Logic
+    sortDropdownBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      sortDropdownMenu.classList.toggle('hidden');
+    });
+
+    document.addEventListener('click', () => {
+      sortDropdownMenu.classList.add('hidden');
+    });
+
+    document.querySelectorAll('.sort-option').forEach(option => {
+      option.addEventListener('click', (e) => {
+        sortBy = option.getAttribute('data-value');
+        sortDropdownValue.textContent = option.textContent;
+        
+        // Update selection UI styles
+        document.querySelectorAll('.sort-option').forEach(opt => {
+          opt.classList.remove('text-text-primary');
+          opt.classList.add('text-text-secondary');
+        });
+        option.classList.remove('text-text-secondary');
+        option.classList.add('text-text-primary');
+
+        sortDropdownMenu.classList.add('hidden');
+        applyFilters();
+      });
+    });
+
+    // Load More Action
+    loadMoreBtn.addEventListener('click', () => {
+      visibleCount += 48;
+      renderCards();
+    });
+
+    // Apply all active filters
+    function applyFilters() {
+      filteredRepos = allRepos.filter(repo => {
+        // Category Filter
+        const matchesCategory = currentCategory === 'all' || repo.category === currentCategory;
+        // Language Filter
+        const matchesLanguage = currentLanguage === 'all' || repo.language === currentLanguage;
+        // Search Filter
+        const matchesSearch = !searchQuery || 
+          repo.name.toLowerCase().includes(searchQuery) ||
+          repo.description.toLowerCase().includes(searchQuery) ||
+          repo.topics.some(t => t.toLowerCase().includes(searchQuery));
+
+        return matchesCategory && matchesLanguage && matchesSearch;
+      });
+
+      // Sort
+      filteredRepos.sort((a, b) => {
+        if (sortBy === 'stars') {
+          return b.stars - a.stars;
+        } else if (sortBy === 'forks') {
+          return b.forks - a.forks;
+        } else if (sortBy === 'updated') {
+          return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+        }
+        return 0;
+      });
+
+      visibleCount = 48;
+      renderCards();
+    }
+
+    // Render HTML Cards Dynamically
+    function renderCards() {
+      const slice = filteredRepos.slice(0, visibleCount);
+      
+      if (slice.length === 0) {
+        cardsGrid.innerHTML = `
+          <div class="col-span-full py-16 text-center text-text-muted font-medium">
+            No projects matching your search criteria.
+          </div>
+        `;
+        loadMoreContainer.style.display = 'none';
+        return;
+      }      cardsGrid.innerHTML = slice.map(repo => {
+        const verifiedBadge = repo.verified ? `
+          <svg class="w-3.5 h-3.5 text-accent flex-shrink-0" viewBox="0 0 256 256" fill="currentColor"><path d="M208,40H48A16,16,0,0,0,32,56v58.78c0,89.61,75.82,119.34,91,124.39a15.86,15.86,0,0,0,10,0c15.18-5.05,91-34.78,91-124.39V56A16,16,0,0,0,208,40Zm-96,128.69-32.34-32.35a8,8,0,0,1,11.31-11.31L112,146.06l57-57a8,8,0,0,1,11.32,11.32Z" /></svg>
+        ` : '';
+
+        const alternativesHtml = repo.alternatives && repo.alternatives.length > 0 ? `
+          <div class="text-[11px] text-text-muted font-sans truncate">
+            Alt to: <span class="text-text-secondary font-semibold">${repo.alternatives.join(', ')}</span>
+          </div>
+        ` : '';
+
+        return `
+          <a href="/gem/${repo.slug}" class="group block bg-bg-surface border border-border hover:border-text-secondary rounded-lg transition-all duration-200 p-4 relative shadow-[0_1px_2px_rgba(0,0,0,0.02)] hover:shadow-sm dark:shadow-none flex flex-col justify-between min-h-[220px]">
+            <div>
+              <!-- Card Header -->
+              <div class="flex items-start justify-between gap-2.5 mb-2.5">
+                <div class="flex items-center gap-2.5">
+                  <img src="${repo.logo}" alt="${repo.name} logo" class="w-9 h-9 rounded-md bg-bg-elevated border border-border flex-shrink-0" loading="lazy" />
+                  <div>
+                    <div class="flex items-center gap-1.5">
+                      <h3 class="text-[14px] font-bold text-text-primary group-hover:text-accent transition-colors tracking-tight truncate max-w-[130px]">${repo.name}</h3>
+                      ${verifiedBadge}
+                    </div>
+                    <span class="text-[11px] font-mono text-text-muted">${repo.language || ''}</span>
+                  </div>
+                </div>
+              </div>
+              
+              <!-- Description -->
+              <p class="text-[13px] text-text-secondary leading-relaxed mb-3.5 h-[38px] line-clamp-2">
+                ${repo.description || ''}
+              </p>
+            </div>
+            
+            <div class="space-y-2.5">
+              ${alternativesHtml}
+
+              <!-- Stat Rows (Table layout matching design file / screenshots) -->
+              <div class="pt-2 border-t border-border/40 text-[12px] text-text-secondary font-medium space-y-1.5">
+                <div class="flex items-center justify-between pb-1 border-b border-border/15">
+                  <span class="flex items-center gap-1.5 text-text-muted">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 256 256" fill="currentColor"><path d="M239.2,97.29a16,16,0,0,0-13.81-11L166.81,80.27l-24.8-51.13a16,16,0,0,0-28,0L89.19,80.27,30.61,86.28a16,16,0,0,0-8.87,27.76l45,40.06-14,57.89a16,16,0,0,0,23.6,17.15L128,200.52l51.62,28.62a16,16,0,0,0,23.6-17.15l-14-57.89,45-40.06A16,16,0,0,0,239.2,97.29Z" /></svg>
+                    Stars
+                  </span>
+                  <span class="font-mono text-text-primary font-bold">${repo.stars.toLocaleString()}</span>
+                </div>
+                <div class="flex items-center justify-between pb-1 border-b border-border/15">
+                  <span class="flex items-center gap-1.5 text-text-muted">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 256 256" fill="currentColor"><path d="M216,152a32,32,0,0,0-21.46,8.42L149.88,131.9a40,40,0,0,0,0-7.8l44.66-28.52A32,32,0,1,0,184,80a32,32,0,0,0,1.46,9.58L140.8,118.1a40,40,0,0,0-25.6,0L70.54,89.58A32,32,0,1,0,56,104a32,32,0,0,0,21.46-8.42l44.66,28.52a40,40,0,0,0,0,7.8L77.46,160.42A32,32,0,1,0,92,176a32,32,0,0,0-1.46-9.58l44.66-28.52a40,40,0,0,0,25.6,0l44.66,28.52A32,32,0,1,0,216,152Z" /></svg>
+                    Forks
+                  </span>
+                  <span class="font-mono text-text-primary font-bold">${repo.forks.toLocaleString()}</span>
+                </div>
+                <div class="flex items-center justify-between">
+                  <span class="flex items-center gap-1.5 text-text-muted">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 256 256" fill="currentColor"><path d="M128,24A104,104,0,1,0,232,128,104.11,104.11,0,0,0,128,24Zm0,192a88,88,0,1,1,88-88A88.1,88.1,0,0,1,128,216Zm45.66-74.34a8,8,0,0,1-11.32,11.32L120,110.63V72a8,8,0,0,1,16,0v32.69Z" /></svg>
+                    Last commit
+                  </span>
+                  <span class="text-text-primary font-semibold text-[11px]">${repo.relativeTime}</span>
+                </div>
+              </div>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      if (filteredRepos.length > visibleCount) {
+        loadMoreContainer.style.display = 'flex';
+      } else {
+        loadMoreContainer.style.display = 'none';
+      }
+    }
+  </script>
+</Layout>
+
+<style>
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+</style>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500" width="100%" height="100%">
+  <!-- Clean solid minimalist brand color (Indigo-600) -->
+  <g fill="#4f46e5">
+    <!-- Top Horizontal Crossbar of the T (Straight/normal ends, no downward serifs) -->
+    <rect x="50" y="110" width="400" height="40" />
+
+    <!-- 4 Tapered Horizontal Bars -->
+    <!-- Bar 1 (Width: 320) -->
+    <rect x="90" y="170" width="320" height="40" />
+
+    <!-- Bar 2 (Width: 240) -->
+    <rect x="130" y="230" width="240" height="40" />
+
+    <!-- Bar 3 (Width: 160) -->
+    <rect x="170" y="290" width="160" height="40" />
+
+    <!-- Bar 4 (Width: 80, the bottom-most bar) -->
+    <rect x="210" y="350" width="80" height="40" />
+
+    <!-- Central Vertical Stem (Leg height matches and terminates flush with the bottom of Bar 4 at Y=390) -->
+    <rect x="230" y="110" width="40" height="280" />
+  </g>
+</svg>

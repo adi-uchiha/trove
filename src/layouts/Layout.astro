@@ -1,0 +1,159 @@
+---
+import '../styles/global.css';
+import { CompassIcon, FolderIcon, CodeIcon, SunIcon, MoonStarsIcon } from '@phosphor-icons/react';
+
+interface Props {
+	title?: string;
+}
+
+const { title = "Trove — Curated Open Source Gems & Alternatives" } = Astro.props;
+---
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width" />
+		<link rel="icon" type="image/svg+xml" href="/logo.svg" />
+		<meta name="generator" content={Astro.generator} />
+		<title>{title}</title>
+		
+		<!-- SEO Meta Tags -->
+		<meta name="description" content="A curated directory of high-quality open-source projects, libraries, and frameworks handpicked from developer stars. Discover modern alternatives." />
+		<meta name="keywords" content="open source, developer tools, github stars, alternatives, devtools, libraries, frameworks" />
+		<meta name="author" content="Trove Team" />
+
+		<!-- Open Graph / Social Preview -->
+		<meta property="og:type" content="website" />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content="A curated directory of high-quality open-source projects, libraries, and frameworks handpicked from developer stars. Discover modern alternatives." />
+		<meta property="og:image" content="/og-image.png" />
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:site_name" content="Trove" />
+
+		<!-- Twitter Card -->
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content="A curated directory of high-quality open-source projects, libraries, and frameworks handpicked from developer stars. Discover modern alternatives." />
+		<meta name="twitter:image" content="/og-image.png" />
+		
+		<!-- Google Fonts -->
+		<link rel="preconnect" href="https://fonts.googleapis.com">
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+		<link href="https://fonts.googleapis.com/css2?family=Geist:wght@100..900&family=Geist+Mono:wght@100..900&display=swap" rel="stylesheet">
+		<script is:inline>
+			// Inlined theme initialization script to avoid light/dark flashing
+			const getTheme = () => {
+				if (typeof localStorage !== 'undefined' && localStorage.getItem('trove-theme')) {
+					return localStorage.getItem('trove-theme');
+				}
+				return 'dark'; // Default to dark mode
+			};
+			const theme = getTheme();
+			document.documentElement.setAttribute('data-theme', theme);
+			if (theme === 'dark') {
+				document.documentElement.classList.add('dark');
+			} else {
+				document.documentElement.classList.remove('dark');
+			}
+		</script>
+	</head>
+	<body class="min-h-screen flex flex-col bg-bg-body text-text-primary">
+		<!-- Header / Navbar -->
+		<nav class="sticky top-0 z-50 h-16 bg-bg-body border-b border-border backdrop-blur-md bg-opacity-85 flex items-center">
+			<div class="max-w-[1200px] w-full mx-auto px-6 flex items-center justify-between">
+				<div class="flex items-center gap-6">
+					<a href="/" class="flex items-center gap-2.5 hover:opacity-90 transition-opacity">
+						<img src="/logo.svg" alt="Trove Logo" class="h-6" id="nav-logo" />
+						<span class="font-extrabold text-[18px] tracking-tight text-text-primary">Trove</span>
+					</a>
+					<div class="hidden md:flex items-center gap-6 text-[13px] font-semibold text-text-secondary">
+						<a href="/" class="hover:text-text-primary transition-colors flex items-center gap-1.5">
+							<CompassIcon size={15} className="opacity-80" />
+							<span>Browse</span>
+						</a>
+						<a href="/#categories" class="hover:text-text-primary transition-colors flex items-center gap-1.5">
+							<FolderIcon size={15} className="opacity-80" />
+							<span>Categories</span>
+						</a>
+						<a href="/#tech-stacks" class="hover:text-text-primary transition-colors flex items-center gap-1.5 font-mono">
+							<CodeIcon size={15} className="opacity-80 font-sans" />
+							<span>Tech Stacks</span>
+						</a>
+					</div>
+				</div>
+				
+				<div class="flex items-center gap-3">
+					<!-- Theme Switcher -->
+					<button id="theme-toggle" class="p-2 text-text-secondary hover:text-text-primary transition-colors cursor-pointer rounded-lg hover:bg-bg-elevated" aria-label="Toggle light/dark theme">
+						<SunIcon size={18} className="sun-icon hidden dark:block" />
+						<MoonStarsIcon size={18} className="moon-icon block dark:hidden" />
+					</button>
+				</div>
+			</div>
+		</nav>
+
+		<!-- Main Layout Body -->
+		<main class="flex-grow">
+			<slot />
+		</main>
+
+		<!-- Site Footer -->
+		<footer class="bg-bg-surface border-t border-border py-12">
+			<div class="max-w-[1200px] w-full mx-auto px-6 grid grid-cols-1 md:grid-cols-2 gap-8 mb-12">
+				<!-- Brand Column -->
+				<div>
+					<a href="/" class="flex items-center gap-2 mb-4">
+						<img src="/logo.svg" alt="Trove Logo" class="h-6" />
+						<span class="font-extrabold text-[18px] tracking-tight text-text-primary">Trove</span>
+					</a>
+					<p class="text-[13px] text-text-secondary leading-relaxed max-w-sm">
+						A curated directory of high-signal open-source projects, libraries, and frameworks handpicked from developer stars.
+					</p>
+				</div>
+				
+				<!-- Browse Column -->
+				<div class="md:text-right">
+					<h4 class="text-[13px] font-bold text-text-primary uppercase tracking-wider mb-4">Browse</h4>
+					<ul class="space-y-2.5 text-[13px] text-text-secondary font-medium">
+						<li><a href="/" class="hover:text-text-primary transition-colors">All Projects</a></li>
+						<li><a href="/#categories" class="hover:text-text-primary transition-colors">Categories</a></li>
+						<li><a href="/#tech-stacks" class="hover:text-text-primary transition-colors font-mono">Tech Stacks</a></li>
+					</ul>
+				</div>
+			</div>
+			
+			<div class="max-w-[1200px] w-full mx-auto px-6 border-t border-border pt-8 flex flex-col sm:flex-row items-center justify-between text-[12px] text-text-muted gap-4">
+				<div class="flex items-center gap-2">
+					<span>© 2026 Trove. All rights reserved.</span>
+				</div>
+				<div class="flex items-center gap-1.5">
+					<span>Built with Astro & Tailwind v4</span>
+					<span>•</span>
+					<span>Inspired by OpenAlternative</span>
+				</div>
+			</div>
+		</footer>
+
+		<script>
+			// Client-side theme switching logic
+			const toggleBtn = document.getElementById('theme-toggle');
+			if (toggleBtn) {
+				toggleBtn.addEventListener('click', () => {
+					const currentTheme = document.documentElement.getAttribute('data-theme') || 'dark';
+					const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+					document.documentElement.setAttribute('data-theme', newTheme);
+					if (newTheme === 'dark') {
+						document.documentElement.classList.add('dark');
+					} else {
+						document.documentElement.classList.remove('dark');
+					}
+					localStorage.setItem('trove-theme', newTheme);
+
+					// Dispatch theme-change event
+					window.dispatchEvent(new CustomEvent('theme-change', { detail: newTheme }));
+				});
+			}
+		</script>
+	</body>
+</html>
