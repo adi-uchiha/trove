@@ -7,6 +7,10 @@ interface Props {
 }
 
 const { title = "Trove — Curated Open Source Gems & Alternatives" } = Astro.props;
+
+const siteUrl = Astro.site?.toString().replace(/\/$/, '') ?? 'https://trove-ebon.vercel.app';
+const ogImage = `${siteUrl}/og-image.png`;
+const canonicalUrl = `${siteUrl}${Astro.url.pathname}`;
 ---
 <!doctype html>
 <html lang="en">
@@ -14,28 +18,30 @@ const { title = "Trove — Curated Open Source Gems & Alternatives" } = Astro.pr
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" type="image/svg+xml" href="/logo.svg" />
+		<link rel="canonical" href={canonicalUrl} />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
 		
 		<!-- SEO Meta Tags -->
 		<meta name="description" content="A curated directory of high-quality open-source projects, libraries, and frameworks handpicked from developer stars. Discover modern alternatives." />
 		<meta name="keywords" content="open source, developer tools, github stars, alternatives, devtools, libraries, frameworks" />
-		<meta name="author" content="Trove Team" />
+		<meta name="author" content="Aditya Shelke" />
 
 		<!-- Open Graph / Social Preview -->
 		<meta property="og:type" content="website" />
+		<meta property="og:url" content={canonicalUrl} />
 		<meta property="og:title" content={title} />
 		<meta property="og:description" content="A curated directory of high-quality open-source projects, libraries, and frameworks handpicked from developer stars. Discover modern alternatives." />
-		<meta property="og:image" content="/og-image.png" />
-		<meta property="og:image:width" content="1200" />
-		<meta property="og:image:height" content="630" />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:image:width" content="1920" />
+		<meta property="og:image:height" content="1080" />
 		<meta property="og:site_name" content="Trove" />
 
 		<!-- Twitter Card -->
 		<meta name="twitter:card" content="summary_large_image" />
 		<meta name="twitter:title" content={title} />
 		<meta name="twitter:description" content="A curated directory of high-quality open-source projects, libraries, and frameworks handpicked from developer stars. Discover modern alternatives." />
-		<meta name="twitter:image" content="/og-image.png" />
+		<meta name="twitter:image" content={ogImage} />
 		
 		<!-- Google Fonts -->
 		<link rel="preconnect" href="https://fonts.googleapis.com">
